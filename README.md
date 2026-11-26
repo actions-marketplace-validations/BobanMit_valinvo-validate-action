@@ -2,7 +2,7 @@
 
 A GitHub Action that checks **XRechnung**, **ZUGFeRD / Factur-X** and **Peppol BIS Billing 3.0** e-invoices in
 your CI against the official rules (XML schema and Schematron): XRechnung 3.0.2 (KoSIT), ZUGFeRD 2.5.2 /
-Factur-X 1.09.2 (FeRD), the French rules BR-FR 1.4.0.04 (FNFE-MPE) and Peppol BIS Billing 3.0.21 (OpenPeppol).
+Factur-X 1.09.2 (FeRD), the French rules BR-FR 1.4.0.04 (FNFE-MPE) and Peppol BIS Billing 3.0.22 (OpenPeppol).
 Send the XML, or a ZUGFeRD / Factur-X PDF: then the embedded XML is checked, and the PDF itself against PDF/A-3.
 Every rule error appears on the file, with the rule ID and the XPath, and in the job summary.
 
@@ -57,7 +57,7 @@ The rule set is detected from each document:
 | XRechnung 3.0.2 | UBL Invoice, UBL CreditNote, UN/CEFACT CII |
 | ZUGFeRD 2.5.2 / Factur-X 1.09.2 | PDF/A-3 with embedded CII, or the CII XML alone; profiles MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED |
 | France (BR-FR 1.4.0.04) | Factur-X EN 16931, CII or UBL with a French billing frame (`B1`, `S1`, `M1` …) in BT-23 |
-| Peppol BIS Billing 3.0.21 | UBL Invoice, UBL CreditNote |
+| Peppol BIS Billing 3.0.22 | UBL Invoice, UBL CreditNote |
 
 For a PDF, the invoice XML attached to it (`factur-x.xml`, `zugferd-invoice.xml` or `xrechnung.xml`) is checked
 against the rules of its format, the PDF against PDF/A-3 (veraPDF; rule IDs like `PDF/A-3 6.2.11.4.1-1`) and its
