@@ -90,7 +90,17 @@ ZUGFeRD 1.0.
 |---|---|
 | `checked` | Number of files validated. |
 | `failed` | Number of files that are invalid or could not be checked. |
-| `report` | Path of a JSON file with every result, error and warning (upload it with `actions/upload-artifact` if you want to keep it). |
+| `report` | Path of a JSON file with every result, error, warning and signed proof (upload it with `actions/upload-artifact` if you want to keep it). |
+
+## Signed proof
+
+Every validation answer of the Valinvo API carries a proof signed with Ed25519: the SHA-256 of the file, the rule set,
+valid or not, the number of errors and warnings, the validator release and the time. It holds no invoice content. The
+report file keeps it as `proof` on each file's entry (`null` if the server sent none), so a build can archive what was
+checked and when. Anyone can check a proof offline against the public key at
+`https://valinvo.bmk-hub.com/.well-known/valinvo-proof-keys.json`, with the small script from the
+[quickstart](https://valinvo.bmk-hub.com/quickstart#signed-proof). Save one file's entry as its own JSON file first,
+for example `jq '.files[0]' valinvo-report.json > result.json`.
 
 ## What you see
 

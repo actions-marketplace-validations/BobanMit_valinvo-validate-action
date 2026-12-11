@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from typing import Callable, Dict, List, Optional
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 USER_AGENT = "valinvo-github-action/" + VERSION
 MAX_ATTEMPTS = 5
 MAX_WAIT_SECONDS = 60
@@ -239,7 +239,8 @@ def append(path: Optional[str], text: str) -> None:
 def report_json(outcomes: List[Outcome]) -> str:
     return json.dumps({"files": [
         {"path": o.path, "status": o.status, "ruleSet": (o.report or {}).get("ruleSet"),
-         "errors": o.errors, "warnings": o.warnings, "failure": o.failure}
+         "errors": o.errors, "warnings": o.warnings, "failure": o.failure,
+         "proof": (o.report or {}).get("proof")}
         for o in outcomes
     ]}, indent=2, ensure_ascii=False)
 

@@ -14,7 +14,7 @@ import urllib.error
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import validate  # noqa: E402
 
-VALID = {"ruleSet": "peppol-bis-3.0.21-ubl-invoice", "valid": True, "errors": [], "warnings": []}
+VALID = {"ruleSet": "peppol-bis-3.0.22-ubl-invoice", "valid": True, "errors": [], "warnings": []}
 INVALID = {
     "ruleSet": "xrechnung-3.0.2-ubl-invoice", "valid": False,
     "errors": [
@@ -23,7 +23,7 @@ INVALID = {
     ],
     "warnings": [{"rule": "PEPPOL-EN16931-R002", "message": "No more than one note, 100%, a:b", "location": "/:Invoice[1]/cbc:Note[2]"}],
 }
-WARNING_ONLY = {"ruleSet": "peppol-bis-3.0.21-ubl-invoice", "valid": True, "errors": [],
+WARNING_ONLY = {"ruleSet": "peppol-bis-3.0.22-ubl-invoice", "valid": True, "errors": [],
                 "warnings": [{"rule": "PEPPOL-EN16931-R002", "message": "No more than one note", "location": "/:Invoice[1]"}]}
 
 
@@ -112,7 +112,7 @@ class ActionTest(unittest.TestCase):
         self.assertIn("checked=2\n", output)
         self.assertIn("failed=0\n", output)
         summary = self.read(self.summary)
-        self.assertIn("| `invoices/a.xml` | `peppol-bis-3.0.21-ubl-invoice` | ✅ valid | 0 | 0 |", summary)
+        self.assertIn("| `invoices/a.xml` | `peppol-bis-3.0.22-ubl-invoice` | ✅ valid | 0 | 0 |", summary)
         self.assertIn("| `invoices/nested/b.xml` |", summary)
         self.assertNotIn("readme.txt", summary)
 
@@ -130,6 +130,15 @@ class ActionTest(unittest.TestCase):
         self.assertIn("<details><summary><code>invoices/a.xml</code>: 2 error(s), 1 warning(s)</summary>", summary)
         report = json.loads(self.read(os.path.join(self.dir.name, "valinvo-report.json")))
         self.assertEqual(["invalid", "valid"], [f["status"] for f in report["files"]])
+        # No proof in the API answers (no signing key on the server): the field is there, empty.
+        self.assertEqual([None, None], [f["proof"] for f in report["files"]])
+
+    def test_report_keeps_the_signed_proof_of_each_answer(self):
+        proof = {"keyId": "k1", "algorithm": "Ed25519", "payload": "cGF5bG9hZA==", "signature": "c2ln"}
+        code, _ = self.run_action(FakeApi(dict(INVALID, proof=proof), dict(VALID, proof=proof)))
+        self.assertEqual(1, code)
+        report = json.loads(self.read(os.path.join(self.dir.name, "valinvo-report.json")))
+        self.assertEqual([proof, proof], [f["proof"] for f in report["files"]])
 
     def test_pdfs_are_sent_as_pdf(self):
         with open("invoices/c.pdf", "wb") as f:
